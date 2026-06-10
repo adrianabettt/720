@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Revisão: Protocolos da Internet </title>
+<style>
+:root {
+  --azul:#1d4ed8;--azul2:#3b82f6;--azul-c:#eff6ff;
+  --verde:#15803d;--verde-c:#f0fdf4;
+  --verm:#dc2626;--verm-c:#fef2f2;
+  --amar:#b45309;--amar-c:#fffbeb;
+  --roxo:#7c3aed;--roxo-c:#f5f3ff;
+  --larj:#c2410c;--larj-c:#fff7ed;
+  --ciano:#0e7490;--ciano-c:#ecfeff;
+  --cinza:#475569;--cinza-c:#f8fafc;
+  --borda:#e2e8f0;--txt:#1e293b;--branco:#fff;
+  --r:12px;--rs:8px;--sombra:0 2px 8px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#f0f4ff;color:var(--txt);min-height:100vh}
+
+/* TOPO */
+.topo{background:linear-gradient(135deg,#1d4ed8,#7c3aed);color:#fff;padding:24px 16px 18px;text-align:center}
+.topo .chip{display:inline-block;background:rgba(255,255,255,.18);border-radius:20px;padding:3px 14px;font-size:12px;margin-bottom:8px;letter-spacing:.4px}
+.topo h1{font-size:clamp(18px,5vw,28px);font-weight:800;margin-bottom:4px}
+.topo p{font-size:13px;opacity:.85}
+.prog-wrap{max-width:420px;margin:12px auto 0;display:flex;align-items:center;gap:8px}
+.prog-track{flex:1;height:8px;background:rgba(255,255,255,.25);border-radius:20px;overflow:hidden}
+.prog-fill{height:8px;background:#fbbf24;border-radius:20px;transition:width .5s}
+.prog-label{font-size:12px;opacity:.85;white-space:nowrap}
+
+/* CARDS */
+.wrap{max-width:740px;margin:0 auto;padding:20px 14px 60px}
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--sombra);margin-bottom:22px;border:1.5px solid var(--borda);overflow:hidden}
+.card-head{padding:13px 18px;display:flex;align-items:center;gap:10px;border-bottom:1.5px solid var(--borda)}
+.num-badge{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;flex-shrink:0}
+.card-head h3{font-size:14px;font-weight:700;flex:1}
+.pts-chip{font-size:11px;color:var(--cinza);background:var(--cinza-c);padding:3px 10px;border-radius:12px;white-space:nowrap}
+.card-body{padding:18px}
+.enun{font-size:14px;line-height:1.65;margin-bottom:14px;color:var(--txt)}
+.enun b{color:var(--azul)}
+
+/* FEEDBACK */
+.fb{margin-top:10px;padding:9px 13px;border-radius:var(--rs);font-size:13px;font-weight:600;display:none;align-items:flex-start;gap:6px;line-height:1.5}
+.fb.ok{background:var(--verde-c);color:var(--verde);border:1.5px solid #86efac;display:flex}
+.fb.no{background:var(--verm-c);color:var(--verm);border:1.5px solid #fca5a5;display:flex}
+.fb.inf{background:var(--azul-c);color:var(--azul);border:1.5px solid #93c5fd;display:flex}
+
+/* BTN CONFIRMAR */
+.btn-ok{background:var(--azul);color:#fff;border:none;border-radius:var(--rs);padding:10px 26px;font-size:14px;font-weight:700;cursor:pointer;margin-top:12px;transition:all .2s}
+.btn-ok:hover:not(:disabled){background:#1558b0}
+.btn-ok:disabled{background:#94a3b8;cursor:default}
+
+/* ---- AT1: MC ---- */
+.mc-op{display:flex;align-items:center;gap:9px;background:var(--cinza-c);border:2px solid transparent;border-radius:var(--rs);padding:11px 13px;margin-bottom:7px;cursor:pointer;font-size:14px;transition:all .2s;user-select:none}
+.mc-op:hover:not(.lock){background:var(--azul-c);border-color:var(--azul2)}
+.mc-op.ok{background:var(--verde-c)!important;border-color:var(--verde)!important}
+.mc-op.no{background:var(--verm-c)!important;border-color:var(--verm)!important}
+.mc-op .ball{width:24px;height:24px;border-radius:50%;border:2px solid #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;background:#fff;transition:all .2s}
+.mc-op.ok .ball{background:var(--verde);border-color:var(--verde);color:#fff}
+.mc-op.no .ball{background:var(--verm);border-color:var(--verm);color:#fff}
+
+/* ---- AT2: VF ---- */
+.vf-item{background:var(--cinza-c);border-radius:var(--rs);padding:12px;margin-bottom:10px}
+.vf-txt{font-size:14px;margin-bottom:8px;line-height:1.55}
+.vf-bts{display:flex;gap:7px}
+.vf-bt{padding:7px 20px;border-radius:var(--rs);border:2px solid var(--borda);background:#fff;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s}
+.vf-bt:hover:not(:disabled){background:var(--azul-c);border-color:var(--azul2);color:var(--azul)}
+.vf-bt.ok{background:var(--verde-c);border-color:var(--verde);color:var(--verde)}
+.vf-bt.no{background:var(--verm-c);border-color:var(--verm);color:var(--verm)}
+.vf-bt:disabled{cursor:default}
+
+/* ---- AT3: RELACIONAR ---- */
+.rel-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:500px){.rel-grid{grid-template-columns:1fr}}
+.rel-col-titulo{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.rel-item{background:var(--cinza-c);border:2px solid var(--borda);border-radius:var(--rs);padding:9px 12px;font-size:13px;cursor:pointer;transition:all .2s;margin-bottom:6px;min-height:42px;display:flex;align-items:center}
+.rel-item:hover:not(.lock){background:var(--azul-c);border-color:var(--azul2)}
+.rel-item.sel{background:var(--azul-c);border-color:var(--azul);font-weight:600;color:var(--azul)}
+.rel-item.ok{background:var(--verde-c);border-color:var(--verde);color:var(--verde);font-weight:600}
+.rel-item.no{background:var(--verm-c);border-color:var(--verm);color:var(--verm)}
+.rel-icon{font-size:16px;margin-right:7px;flex-shrink:0}
+
+/* ---- AT4: ARRASTAR CLASSIFICAR ---- */
+.drag-instrucao{font-size:12px;color:var(--cinza);margin-bottom:10px}
+.drag-items{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;min-height:44px;padding:8px;background:var(--cinza-c);border-radius:var(--rs);border:2px dashed var(--borda)}
+.drag-chip{background:#fff;border:2px solid var(--azul2);border-radius:20px;padding:6px 14px;font-size:13px;font-weight:600;cursor:grab;color:var(--azul);user-select:none;transition:all .2s}
+.drag-chip:active{cursor:grabbing;opacity:.7}
+.drag-chip.dragging{opacity:.4}
+.drag-zonas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:500px){.drag-zonas{grid-template-columns:1fr}}
+.drag-zona{min-height:90px;border-radius:var(--rs);border:2px dashed var(--borda);padding:10px;background:var(--cinza-c);transition:all .2s}
+.drag-zona.hover-ativo{border-color:var(--azul);background:var(--azul-c)}
+.drag-zona-titulo{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+.drag-zona .drag-chip{margin:3px 3px 0 0}
+.drag-chip.ok-chip{border-color:var(--verde);color:var(--verde);background:var(--verde-c)}
+.drag-chip.no-chip{border-color:var(--verm);color:var(--verm);background:var(--verm-c)}
+
+/* ---- AT5: LACUNAS ---- */
+.lac-txt{font-size:15px;line-height:2.3}
+.lac{border:none;border-bottom:2.5px solid var(--azul2);background:var(--azul-c);border-radius:4px;padding:2px 8px;font-size:14px;font-family:inherit;width:120px;text-align:center;outline:none;transition:all .2s;cursor:pointer;color:var(--txt)}
+.lac:focus{background:#dbeafe}
+.lac.ok{background:var(--verde-c);border-color:var(--verde);color:var(--verde);font-weight:700}
+.lac.no{background:var(--verm-c);border-color:var(--verm);color:var(--verm)}
+.banco{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.pal{background:var(--roxo-c);color:var(--roxo);border:1.5px solid #c4b5fd;border-radius:20px;padding:4px 13px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+.pal:hover:not(.used){background:#ddd6fe}
+.pal.used{opacity:.38;pointer-events:none}
+.pal.sel-pal{outline:3px solid var(--roxo);background:#ddd6fe}
+
+/* ---- AT6: COMPLETE A FRASE ---- */
+.cf-banco-titulo{font-size:12px;font-weight:800;color:var(--roxo);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+.cf-banco{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px;padding:10px 12px;background:var(--roxo-c);border-radius:var(--rs);border:1.5px solid #c4b5fd}
+.cf-pal{background:#fff;border:1.5px solid #c4b5fd;border-radius:20px;padding:4px 14px;font-size:13px;font-weight:700;color:var(--roxo)}
+.cf-card{background:var(--cinza-c);border-radius:var(--rs);padding:14px 16px;border:2px solid var(--borda);margin-bottom:10px}
+.cf-num{font-size:11px;font-weight:800;color:var(--roxo);text-transform:uppercase;letter-spacing:.3px;margin-bottom:6px}
+.cf-frase{font-size:15px;line-height:2.4;color:var(--txt)}
+.cf-input{border:none;border-bottom:2.5px solid var(--roxo);background:#ede9fe;border-radius:4px;padding:2px 8px;font-size:14px;font-family:inherit;width:120px;text-align:center;outline:none;color:var(--txt);transition:all .2s;margin:0 3px;vertical-align:middle}
+.cf-input:focus{background:#ddd6fe;border-color:#6d28d9}
+.cf-input.ok{background:var(--verde-c);border-color:var(--verde);color:var(--verde);font-weight:700}
+.cf-input.no{background:var(--verm-c);border-color:var(--verm);color:var(--verm)}
+
+/* ---- AT7: MEMÓRIA ---- */
+.mem-instrucao{font-size:13px;color:var(--cinza);margin-bottom:10px}
+.mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:420px){.mem-grid{grid-template-columns:repeat(3,1fr)}}
+.mem-card{aspect-ratio:1;border-radius:var(--rs);cursor:pointer;perspective:600px;position:relative;user-select:none}
+.mem-inner{width:100%;height:100%;transition:transform .4s;transform-style:preserve-3d;position:relative}
+.mem-card.virada .mem-inner{transform:rotateY(180deg)}
+.mem-frente,.mem-verso{position:absolute;inset:0;border-radius:var(--rs);display:flex;align-items:center;justify-content:center;backface-visibility:hidden;font-size:clamp(10px,2.5vw,13px);font-weight:600;text-align:center;padding:6px;line-height:1.3}
+.mem-frente{background:linear-gradient(135deg,#1d4ed8,#7c3aed);color:#fff;font-size:22px}
+.mem-verso{background:var(--azul-c);border:2px solid var(--azul2);color:var(--azul);transform:rotateY(180deg)}
+.mem-card.acertado .mem-frente{background:var(--verde)}
+.mem-card.acertado .mem-verso{background:var(--verde-c);border-color:var(--verde);color:var(--verde)}
+.mem-card.errou .mem-verso{background:var(--verm-c);border-color:var(--verm);color:var(--verm)}
+.mem-status{font-size:13px;color:var(--cinza);margin-top:8px}
+
+/* RELATÓRIO */
+.rel-final{background:#fff;border-radius:var(--r);box-shadow:var(--sombra);border:2px solid var(--azul);padding:26px 20px;display:none;text-align:center}
+.rel-final.show{display:block}
+.nota-big{font-size:64px;font-weight:900;line-height:1;margin:10px 0 6px}
+.nota-msg{font-size:17px;font-weight:700;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.stat{background:var(--cinza-c);border-radius:var(--rs);padding:12px 6px}
+.stat-n{font-size:26px;font-weight:800}
+.stat-l{font-size:11px;color:var(--cinza);margin-top:2px}
+.hab-titulo{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin:12px 0 6px;text-align:left}
+.hab-item{display:flex;align-items:center;gap:7px;font-size:13px;padding:5px 0;border-bottom:1px solid var(--borda);text-align:left}
+.hab-dot{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+.btn-reiniciar{background:linear-gradient(135deg,#1d4ed8,#7c3aed);color:#fff;border:none;border-radius:var(--rs);padding:13px 32px;font-size:15px;font-weight:700;cursor:pointer;margin-top:18px;width:100%;transition:opacity .2s}
+.btn-reiniciar:hover{opacity:.9}
+
+footer{text-align:center;padding:16px;font-size:12px;color:var(--cinza)}
+
+@media(max-width:480px){.stats{grid-template-columns:1fr 1fr}.stat-n{font-size:20px}}
+</style>
+</head>
+<body>
+
+<div class="topo">
+   <h1>Protocolos da Internet</h1>
+   <div class="prog-wrap">
+    <span class="prog-label" id="prog-txt">0 / 7</span>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    <span class="prog-label" id="pts-txt">0,0 pts</span>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- ======= AT1: MÚLTIPLA ESCOLHA ======= -->
+<div class="card" id="c1">
+  <div class="card-head">
+    <div class="num-badge" style="background:#1d4ed8">1</div>
+    <h3>Múltipla Escolha — Identificar Protocolos</h3>
+    <span class="pts-chip">1,5 pts</span>
+  </div>
+  <div class="card-body">
+    <p class="enun">🔒 Você vai pagar uma compra online. Na barra do navegador aparece um cadeado e o endereço começa com <b>https://</b>. Qual protocolo está sendo usado e por quê é importante?</p>
+    <div id="mc1">
+      <div class="mc-op" onclick="mc1r(this,false)"><div class="ball">A</div>HTTP — carrega páginas rapidamente sem precisar de senha</div>
+      <div class="mc-op" onclick="mc1r(this,false)"><div class="ball">B</div>FTP — transfere os dados do cartão para o servidor</div>
+      <div class="mc-op" onclick="mc1r(this,true)"><div class="ball">C</div>HTTPS — criptografa os dados para que ninguém possa interceptar</div>
+      <div class="mc-op" onclick="mc1r(this,false)"><div class="ball">D</div>DNS — traduz o nome da loja para um endereço IP</div>
+    </div>
+    <div class="fb" id="fb1"></div>
+  </div>
+</div>
+
+<!-- ======= AT2: VERDADEIRO OU FALSO ======= -->
+<div class="card" id="c2">
+  <div class="card-head">
+    <div class="num-badge" style="background:#7c3aed">2</div>
+    <h3>Verdadeiro ou Falso — Conceitos-Chave</h3>
+    <span class="pts-chip">1,5 pts</span>
+  </div>
+  <div class="card-body">
+    <p class="enun">Leia cada afirmação e clique em <b>✅ V</b> ou <b>❌ F</b>:</p>
+    <div id="vf-wrap">
+      <div class="vf-item" id="vi0">
+        <p class="vf-txt">1. O TCP/IP é responsável por dividir os dados em <b>pacotes</b> e garantir que cheguem ao destino corretamente.</p>
+        <div class="vf-bts"><button class="vf-bt" onclick="vfr(this,0,true,true)">✅ Verdadeiro</button><button class="vf-bt" onclick="vfr(this,0,false,true)">❌ Falso</button></div>
+        <div class="fb" id="fv0"></div>
+      </div>
+      <div class="vf-item" id="vi1">
+        <p class="vf-txt">2. O protocolo FTP é usado para carregar páginas de sites com segurança, substituindo o HTTPS.</p>
+        <div class="vf-bts"><button class="vf-bt" onclick="vfr(this,1,true,false)">✅ Verdadeiro</button><button class="vf-bt" onclick="vfr(this,1,false,false)">❌ Falso</button></div>
+        <div class="fb" id="fv1"></div>
+      </div>
+      <div class="vf-item" id="vi2">
+        <p class="vf-txt">3. Um endereço IP identifica cada dispositivo na rede, funcionando como o CEP de uma casa.</p>
+        <div class="vf-bts"><button class="vf-bt" onclick="vfr(this,2,true,true)">✅ Verdadeiro</button><button class="vf-bt" onclick="vfr(this,2,false,true)">❌ Falso</button></div>
+        <div class="fb" id="fv2"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======= AT3: RELACIONAR COLUNAS ======= -->
+<div class="card" id="c3">
+  <div class="card-head">
+    <div class="num-badge" style="background:#15803d">3</div>
+    <h3>Relacionar Colunas — Protocolo × Função</h3>
+    <span class="pts-chip">1,5 pts</span>
+  </div>
+  <div class="card-body">
+    <p class="enun">Clique em um protocolo (coluna esquerda) e depois na sua função (coluna direita) para ligá-los!</p>
+    <div class="rel-grid">
+      <div>
+        <div class="rel-col-titulo" style="color:var(--azul)">🔌 Protocolo</div>
+        <div class="rel-item" id="rp0" onclick="relSel('p',0)"><span class="rel-icon">📦</span>TCP/IP</div>
+        <div class="rel-item" id="rp1" onclick="relSel('p',1)"><span class="rel-icon">🌐</span>HTTP</div>
+        <div class="rel-item" id="rp2" onclick="relSel('p',2)"><span class="rel-icon">🔒</span>HTTPS</div>
+        <div class="rel-item" id="rp3" onclick="relSel('p',3)"><span class="rel-icon">📁</span>FTP</div>
+        <div class="rel-item" id="rp4" onclick="relSel('p',4)"><span class="rel-icon">📒</span>DNS</div>
+      </div>
+      <div>
+        <div class="rel-col-titulo" style="color:var(--roxo)">⚡ Função</div>
+        <div class="rel-item" id="rf0" onclick="relSel('f',0)">Transfere arquivos entre computadores</div>
+        <div class="rel-item" id="rf1" onclick="relSel('f',1)">Traduz nomes de sites em endereços IP</div>
+        <div class="rel-item" id="rf2" onclick="relSel('f',2)">Carrega páginas de sites (sem criptografia)</div>
+        <div class="rel-item" id="rf3" onclick="relSel('f',3)">Carrega páginas com segurança (criptografado)</div>
+        <div class="rel-item" id="rf4" onclick="relSel('f',4)">Transporta dados em pacotes pela internet</div>
+      </div>
+    </div>
+    <div class="fb" id="fb3"></div>
+  </div>
+</div>
+
+<!-- ======= AT4: ARRASTAR E CLASSIFICAR ======= -->
+<div class="card" id="c4">
+  <div class="card-head">
+    <div class="num-badge" style="background:#c2410c">4</div>
+    <h3>Classificar — Protocolo ou Conceito?</h3>
+    <span class="pts-chip">1,5 pts</span>
+  </div>
+  <div class="card-body">
+    <p class="enun">Arraste cada item para a categoria correta: <b>Protocolo</b> (conjunto de regras) ou <b>Conceito-Chave</b> (elemento/termo técnico).</p>
+    <div class="drag-instrucao">📱 No celular: toque e segure para arrastar</div>
+    <div class="drag-items" id="drag-source"></div>
+    <div class="drag-zonas">
+      <div class="drag-zona" id="zona-prot" ondragover="dzOver(event,this)" ondragleave="dzLeave(this)" ondrop="dzDrop(event,this,'prot')">
+        <div class="drag-zona-titulo" style="color:var(--azul)">🔌 Protocolos</div>
+      </div>
+      <div class="drag-zona" id="zona-conc" ondragover="dzOver(event,this)" ondragleave="dzLeave(this)" ondrop="dzDrop(event,this,'conc')">
+        <div class="drag-zona-titulo" style="color:var(--roxo)">💡 Conceitos-Chave</div>
+      </div>
+    </div>
+    <button class="btn-ok" id="bt4" onclick="verificarDrag()">Verificar Classificação</button>
+    <div class="fb" id="fb4"></div>
+  </div>
+</div>
+
+<!-- ======= AT5: COMPLETAR LACUNAS ======= -->
+<div class="card" id="c5">
+  <div class="card-head">
+    <div class="num-badge" style="background:#0e7490">5</div>
+    <h3>Completar Lacunas — Aplicar Conceitos</h3>
+    <span class="pts-chip">1,5 pts</span>
+  </div>
+  <div class="card-body">
+    <p class="enun">Clique em uma palavra do banco e depois na lacuna correta para completar o parágrafo:</p>
+    <div class="lac-txt" id="lac-wrap">
+      Quando acessamos um site, o <input class="lac" id="la" placeholder="?" readonly>
+      divide os dados em <input class="lac" id="lb" placeholder="?" readonly>
+      para enviar pela rede. O endereço
+      <input class="lac" id="lc" placeholder="?" readonly>
+      identifica o servidor onde o site está guardado. Para garantir segurança, usamos o protocolo
+      <input class="lac" id="ld" placeholder="?" readonly>,
+      que utiliza <input class="lac" id="le" placeholder="?" readonly>
+      para proteger as informações.
+    </div>
+    <div class="banco" id="banco5">
+      <span class="pal" onclick="selPal(this)" data-v="TCP/IP">TCP/IP</span>
+      <span class="pal" onclick="selPal(this)" data-v="pacotes">pacotes</span>
+      <span class="pal" onclick="selPal(this)" data-v="IP">IP</span>
+      <span class="pal" onclick="selPal(this)" data-v="HTTPS">HTTPS</span>
+      <span class="pal" onclick="selPal(this)" data-v="criptografia">criptografia</span>
+      <span class="pal" onclick="selPal(this)" data-v="HTTP">HTTP</span>
+    </div>
+    <div style="margin-top:5px;font-size:11px;color:var(--cinza)">💡 Selecione uma palavra, depois clique na lacuna correspondente.</div>
+    <button class="btn-ok" id="bt5" onclick="verificarLac()">Verificar Respostas</button>
+    <div class="fb" id="fb5"></div>
+  </div>
+</div>
+
+<!-- ======= AT6: COMPLETE A FRASE ======= -->
+<div class="card" id="c6">
+  <div class="card-head">
+    <div class="num-badge" style="background:#7c3aed">6</div>
+    <h3>Complete a Frase — Banco de Palavras</h3>
+    <span class="pts-chip">1,0 pt</span>
+  </div>
+  <div class="card-body">
+    <p class="enun">Use o banco de palavras como dica e <b>digite a palavra correta</b> em cada campo em branco para completar as frases!</p>
+    <div class="cf-banco-titulo">📦 Banco de palavras:</div>
+    <div class="cf-banco">
+      <span class="cf-pal">HTTP</span>
+      <span class="cf-pal">TCP/IP</span>
+      <span class="cf-pal">IP</span>
+      <span class="cf-pal">HTTPS</span>
+      <span class="cf-pal">DNS</span>
+      <span class="cf-pal">criptografia</span>
+      <span class="cf-pal">pacotes</span>
+      <span class="cf-pal">servidor</span>
+    </div>
+    <div id="caca-wrap"></div>
+    <button class="btn-ok" id="bt6" onclick="verificarCaca()">Verificar Respostas</button>
+    <div class="fb" id="fb6"></div>
+  </div>
+</div>
+
+<!-- ======= AT7: JOGO DA MEMÓRIA ======= -->
+<div class="card" id="c7">
+  <div class="card-head">
+    <div class="num-badge" style="background:#0891b2">7</div>
+    <h3>Jogo da Memória — Protocolo × Significado</h3>
+    <span class="pts-chip">1,0 pt</span>
+  </div>
+  <div class="card-body">
+    <p class="enun">Encontre os <b>5 pares</b>: protocolo + o que ele faz. Clique para virar as cartas!</p>
+    <p class="mem-status" id="mem-status">Pares encontrados: 0 / 5 &nbsp;|&nbsp; Tentativas: 0</p>
+    <div class="mem-grid" id="mem-grid"></div>
+    <div class="fb" id="fb7"></div>
+  </div>
+</div>
+
+<!-- RELATÓRIO FINAL -->
+<div class="rel-final" id="relatorio">
+  <div id="r-emoji" style="font-size:44px;margin-bottom:4px">🏆</div>
+  <h2 style="font-size:16px;color:var(--cinza);margin-bottom:3px">Sua nota final</h2>
+  <div class="nota-big" id="r-nota">—</div>
+  <div class="nota-msg" id="r-msg">—</div>
+  <div class="stats">
+    <div class="stat"><div class="stat-n" id="r-acertos" style="color:var(--verde)">—</div><div class="stat-l">Acertos</div></div>
+    <div class="stat"><div class="stat-n" id="r-erros" style="color:var(--verm)">—</div><div class="stat-l">Erros</div></div>
+    <div class="stat"><div class="stat-n" id="r-pct" style="color:var(--azul)">—</div><div class="stat-l">Aproveitamento</div></div>
+  </div>
+  <div style="text-align:left">
+    <div class="hab-titulo" style="color:var(--verde)">✅ Habilidades dominadas</div>
+    <div id="r-dom"></div>
+    <div class="hab-titulo" style="color:var(--verm);margin-top:10px">📚 Habilidades a retomar</div>
+    <div id="r-ret"></div>
+  </div>
+  <button class="btn-reiniciar" onclick="location.reload()">🔄 Tentar novamente</button>
+</div>
+
+</div><!-- /wrap -->
+<footer>Profª Adriana Bett Terebinto | Atividade Pedagógica — Protocolos da Internet | 7º Ano</footer>
+
+<script>
+/* ── estado global ── */
+let pts = 0, concl = 0;
+const TOTAL = 7;
+const habs = [
+  {nome:'Identificar protocolo seguro (HTTPS)',ok:false},
+  {nome:'Compreender TCP/IP, FTP e endereço IP',ok:false},
+  {nome:'Relacionar protocolos às suas funções',ok:false},
+  {nome:'Classificar protocolos e conceitos',ok:false},
+  {nome:'Aplicar conceitos em texto (lacunas)',ok:false},
+  {nome:'Detectar erros conceituais',ok:false},
+  {nome:'Memorizar pares protocolo-significado',ok:false},
+];
+
+function upProg(){
+  document.getElementById('prog-fill').style.width=(concl/TOTAL*100)+'%';
+  document.getElementById('prog-txt').textContent=concl+' / '+TOTAL;
+  document.getElementById('pts-txt').textContent=pts.toFixed(1).replace('.',',')+' pts';
+}
+function fim(){if(concl===TOTAL)setTimeout(mostrarRel,900)}
+
+/* ── AT1 MC ── */
+let mc1f=false;
+function mc1r(el,ok){
+  if(mc1f)return; mc1f=true;
+  document.querySelectorAll('#mc1 .mc-op').forEach(o=>o.classList.add('lock'));
+  const fb=document.getElementById('fb1');
+  if(ok){
+    el.classList.add('ok');el.querySelector('.ball').textContent='✓';
+    pts+=1.5;fb.className='fb ok';
+    fb.innerHTML='✅ <span>Certo! O <b>HTTPS</b> usa criptografia para proteger seus dados. O cadeado no navegador confirma que a conexão é segura!</span>';
+    habs[0].ok=true;
+  } else {
+    el.classList.add('no');el.querySelector('.ball').textContent='✗';
+    fb.className='fb no';
+    fb.innerHTML='❌ <span>Não é esse. O protocolo correto é o <b>HTTPS</b> — ele criptografa os dados para que ninguém consiga interceptar sua compra.</span>';
+    document.querySelectorAll('#mc1 .mc-op')[2].classList.add('ok');
+  }
+  fb.style.display='flex'; concl++; upProg(); fim();
+}
+
+/* ── AT2 VF ── */
+const vfG=[true,false,true];
+const vfExp=[
+  '✅ Verdadeiro! O TCP divide os dados em pacotes e o IP garante que eles cheguem ao destino certo.',
+  '✅ Falso! O FTP serve para <b>transferência de arquivos</b>. Quem carrega páginas com segurança é o <b>HTTPS</b>.',
+  '✅ Verdadeiro! O IP é como o CEP do seu dispositivo na internet — um número único para encontrar você.'
+];
+let vfR=[null,null,null],vfPts=0,vfCnt=0;
+function vfr(bt,i,resp,gab){
+  if(vfR[i]!==null)return;
+  vfR[i]=resp;
+  const item=document.getElementById('vi'+i);
+  const bts=item.querySelectorAll('.vf-bt');
+  bts.forEach(b=>b.disabled=true);
+  const ok=(resp===gab);
+  bt.classList.add(ok?'ok':'no');
+  if(!ok) bts.forEach(b=>{if(b!==bt&&b.textContent.includes(gab?'Verdadeiro':'Falso'))b.classList.add('ok');});
+  const fb=document.getElementById('fv'+i);
+  fb.className='fb '+(ok?'ok':'no');
+  fb.innerHTML=vfExp[i]; fb.style.display='flex';
+  if(ok)vfPts+=0.5;
+  vfCnt++;
+  if(vfCnt===3){
+    pts+=vfPts; if(vfPts>=1)habs[1].ok=true;
+    concl++; upProg(); fim();
+  }
+}
+
+/* ── AT3 RELACIONAR ── */
+const relGab={0:4,1:2,2:3,3:0,4:1}; // prot idx → func idx
+let relSelP=null,relSelF=null,relPares=0,relPts=0,relFeito=false;
+function relSel(tipo,idx){
+  if(relFeito)return;
+  if(tipo==='p'){
+    if(relSelP!==null)document.getElementById('rp'+relSelP).classList.remove('sel');
+    relSelP=idx; document.getElementById('rp'+idx).classList.add('sel');
+  } else {
+    if(relSelF!==null)document.getElementById('rf'+relSelF).classList.remove('sel');
+    relSelF=idx; document.getElementById('rf'+idx).classList.add('sel');
+  }
+  if(relSelP!==null&&relSelF!==null){
+    const ok=(relGab[relSelP]===relSelF);
+    const ep=document.getElementById('rp'+relSelP), ef=document.getElementById('rf'+relSelF);
+    ep.classList.remove('sel'); ef.classList.remove('sel');
+    ep.classList.add(ok?'ok':'no'); ef.classList.add(ok?'ok':'no');
+    ep.classList.add('lock'); ef.classList.add('lock');
+    if(ok){relPts+=0.3; relPares++;}
+    relSelP=null; relSelF=null;
+    if(relPares===5||[...document.querySelectorAll('.rel-item')].filter(e=>!e.classList.contains('ok')&&!e.classList.contains('no')&&e.id.startsWith('rp')).length===0){
+      relFeito=true;
+      pts+=relPts;
+      const fb=document.getElementById('fb3');
+      if(relPares===5){fb.className='fb ok';fb.innerHTML='✅ <span>Excelente! Todos os 5 protocolos ligados corretamente!</span>';habs[2].ok=true;}
+      else{fb.className='fb inf';fb.innerHTML=`ℹ️ <span>${relPares} de 5 pares corretos. Revise: TCP/IP=pacotes, HTTP=páginas, HTTPS=seguro, FTP=arquivos, DNS=tradução de nomes.</span>`;}
+      fb.style.display='flex'; concl++; upProg(); fim();
+    }
+  }
+}
+
+/* ── AT4 ARRASTAR ── */
+const dragData=[
+  {txt:'TCP/IP',cat:'prot'},{txt:'HTTP',cat:'prot'},{txt:'HTTPS',cat:'prot'},
+  {txt:'DNS',cat:'prot'},{txt:'FTP',cat:'prot'},
+  {txt:'Endereço IP',cat:'conc'},{txt:'Pacote de dados',cat:'conc'},
+  {txt:'Servidor',cat:'conc'},{txt:'Criptografia',cat:'conc'}
+];
+let dragAtual=null,drag4feito=false;
+(function buildDrag(){
+  const src=document.getElementById('drag-source');
+  const arr=[...dragData].sort(()=>Math.random()-.5);
+  arr.forEach(d=>{
+    const el=document.createElement('span');
+    el.className='drag-chip'; el.textContent=d.txt;
+    el.dataset.cat=d.cat; el.draggable=true;
+    el.addEventListener('dragstart',e=>{dragAtual=el;el.classList.add('dragging');e.dataTransfer.setData('text',d.txt)});
+    el.addEventListener('dragend',()=>{el.classList.remove('dragging');dragAtual=null});
+    // touch
+    el.addEventListener('touchstart',e=>{dragAtual=el;},{ passive:true });
+    el.addEventListener('touchend',e=>{
+      const t=e.changedTouches[0];
+      const target=document.elementFromPoint(t.clientX,t.clientY);
+      const zona=target?.closest('.drag-zona');
+      if(zona&&dragAtual){dzDrop(null,zona,zona.id.replace('zona-',''),dragAtual);}
+      dragAtual=null;
+    },{ passive:true });
+    src.appendChild(el);
+  });
+})();
+function dzOver(e,el){e&&e.preventDefault();el.classList.add('hover-ativo')}
+function dzLeave(el){el.classList.remove('hover-ativo')}
+function dzDrop(e,zona,cat,chipOverride){
+  e&&e.preventDefault(); zona.classList.remove('hover-ativo');
+  const chip=chipOverride||dragAtual; if(!chip)return;
+  chip.classList.remove('dragging');
+  // se veio de outra zona, remover
+  zona.appendChild(chip);
+}
+function verificarDrag(){
+  if(drag4feito)return; drag4feito=true;
+  document.getElementById('bt4').disabled=true;
+  let ok=0,tot=dragData.length;
+  ['zona-prot','zona-conc'].forEach(zid=>{
+    const zona=document.getElementById(zid);
+    const cat=zid.replace('zona-','');
+    zona.querySelectorAll('.drag-chip').forEach(c=>{
+      if(c.dataset.cat===cat){c.classList.add('ok-chip');ok++;}
+      else c.classList.add('no-chip');
+    });
+  });
+  // itens que ficaram na fonte
+  document.querySelectorAll('#drag-source .drag-chip').forEach(c=>c.classList.add('no-chip'));
+  const p=Math.round((ok/tot)*1.5*10)/10;
+  pts+=p; if(ok>=7)habs[3].ok=true;
+  const fb=document.getElementById('fb4');
+  if(ok===tot){fb.className='fb ok';fb.innerHTML='✅ <span>Perfeito! Todos os '+tot+' itens classificados corretamente!</span>';}
+  else{fb.className='fb inf';fb.innerHTML=`ℹ️ <span>${ok} de ${tot} corretos. Protocolos: TCP/IP, HTTP, HTTPS, DNS, FTP. Conceitos: IP, Pacote, Servidor, Criptografia.</span>`;}
+  fb.style.display='flex'; concl++; upProg(); fim();
+}
+
+/* ── AT5 LACUNAS ── */
+const lacGab={la:'TCP/IP',lb:'pacotes',lc:'IP',ld:'HTTPS',le:'criptografia'};
+let lacSel=null,lac5feito=false;
+function selPal(el){
+  if(el.classList.contains('used')||lac5feito)return;
+  document.querySelectorAll('.pal').forEach(p=>{p.classList.remove('sel-pal')});
+  lacSel=el.dataset.v; el.classList.add('sel-pal');
+}
+document.querySelectorAll('.lac').forEach(inp=>{
+  inp.addEventListener('click',()=>{
+    if(!lacSel||lac5feito||inp.value)return;
+    inp.value=lacSel;
+    document.querySelectorAll('.pal').forEach(p=>{if(p.dataset.v===lacSel){p.classList.add('used');p.classList.remove('sel-pal');}});
+    lacSel=null;
+  });
+});
+function verificarLac(){
+  if(lac5feito)return; lac5feito=true;
+  document.getElementById('bt5').disabled=true;
+  let ok=0;
+  Object.entries(lacGab).forEach(([id,g])=>{
+    const inp=document.getElementById(id);
+    if(inp.value.trim()===g){inp.classList.add('ok');ok++;}
+    else{inp.classList.add('no');inp.value=(inp.value||'?')+' → '+g;}
+    inp.readOnly=true;
+  });
+  const p=Math.round((ok/5)*1.5*10)/10;
+  pts+=p; if(ok>=4)habs[4].ok=true;
+  const fb=document.getElementById('fb5');
+  if(ok===5){fb.className='fb ok';fb.innerHTML='✅ <span>Todas as lacunas corretas! Você domina os conceitos de protocolos!</span>';}
+  else{fb.className='fb inf';fb.innerHTML=`ℹ️ <span>${ok}/5 corretas. Lembre: TCP/IP divide em pacotes, IP identifica dispositivos, HTTPS usa criptografia.</span>`;}
+  fb.style.display='flex'; concl++; upProg(); fim();
+}
+
+/* ── AT6 COMPLETE A FRASE ── */
+const cacaItens=[
+  {
+    partes:['O protocolo ', null, ' divide os dados em ', null, ' e garante que eles cheguem ao destino pela internet.'],
+    gabarito:['TCP/IP','pacotes'],
+    aceitar:[['tcp/ip','tcp ip','tcpip'],['pacotes','pacote']],
+    expl:'O <b>TCP/IP</b> é a base da internet: divide os dados em <b>pacotes</b> para transporte seguro!'
+  },
+  {
+    partes:['O ', null, ' traduz o nome do site (ex: www.google.com) no endereço ', null, ' numérico do servidor.'],
+    gabarito:['DNS','IP'],
+    aceitar:[['dns'],['ip']],
+    expl:'O <b>DNS</b> é a "agenda" da internet: converte nomes de sites em <b>endereços IP</b> numéricos.'
+  },
+  {
+    partes:['Ao acessar um site com ', null, ', os dados são protegidos por ', null, ', impedindo que outras pessoas leiam suas informações.'],
+    gabarito:['HTTPS','criptografia'],
+    aceitar:[['https'],['criptografia','criptografica']],
+    expl:'O <b>HTTPS</b> usa <b>criptografia</b> para embaralhar os dados — só o destinatário consegue lê-los!'
+  },
+];
+let caca6feito=false;
+(function buildCaca(){
+  const wrap=document.getElementById('caca-wrap');
+  cacaItens.forEach((item,i)=>{
+    const div=document.createElement('div'); div.className='cf-card';
+    const num=document.createElement('div'); num.className='cf-num';
+    num.textContent='Frase '+(i+1);
+    div.appendChild(num);
+    const p=document.createElement('p'); p.className='cf-frase';
+    let inpIdx=0;
+    item.partes.forEach(parte=>{
+      if(parte===null){
+        const inp=document.createElement('input');
+        inp.type='text'; inp.className='cf-input';
+        inp.id='ci'+i+'_'+inpIdx;
+        inp.placeholder='?'; inp.autocomplete='off'; inp.spellcheck=false;
+        inp.setAttribute('data-ii',i); inp.setAttribute('data-ji',inpIdx);
+        p.appendChild(inp); inpIdx++;
+      } else {
+        p.appendChild(document.createTextNode(parte));
+      }
+    });
+    div.appendChild(p);
+    const fb=document.createElement('div'); fb.className='fb'; fb.id='fb-caca-'+i;
+    div.appendChild(fb);
+    wrap.appendChild(div);
+  });
+})();
+function verificarCaca(){
+  if(caca6feito)return; caca6feito=true;
+  document.getElementById('bt6').disabled=true;
+  let totalOk=0, totalCampos=0;
+  cacaItens.forEach((item,i)=>{
+    let fraseOk=true;
+    item.gabarito.forEach((gab,j)=>{
+      totalCampos++;
+      const inp=document.getElementById('ci'+i+'_'+j);
+      const val=(inp.value||'').trim().toLowerCase();
+      const acertou=item.aceitar[j].includes(val);
+      inp.readOnly=true;
+      inp.classList.add(acertou?'ok':'no');
+      if(!acertou){inp.value=(inp.value||'—')+' → '+gab; fraseOk=false;}
+      if(acertou) totalOk++;
+    });
+    const fb=document.getElementById('fb-caca-'+i);
+    fb.className='fb '+(fraseOk?'ok':'no');
+    fb.innerHTML=(fraseOk?'✅':'❌')+' <span>'+(fraseOk?'Frase completa corretamente! ':'Verifique: ')+item.expl+'</span>';
+    fb.style.display='flex';
+  });
+  const p=Math.round((totalOk/6)*10)/10;
+  pts+=p; if(totalOk>=5)habs[5].ok=true;
+  const mainFb=document.getElementById('fb6');
+  mainFb.className='fb '+(totalOk===6?'ok':'inf');
+  mainFb.innerHTML=(totalOk===6?'✅':'ℹ️')+' <span>'+totalOk+' de 6 campos corretos!</span>';
+  mainFb.style.display='flex'; concl++; upProg(); fim();
+}
+
+/* ── AT7 MEMÓRIA ── */
+const memPares=[
+  {a:'TCP/IP',b:'Transporta dados em pacotes'},
+  {a:'HTTP',b:'Carrega páginas de sites'},
+  {a:'HTTPS',b:'Páginas seguras com criptografia'},
+  {a:'DNS',b:'Traduz nomes em IPs'},
+  {a:'FTP',b:'Transfere arquivos'},
+];
+let memViradas=[],memAcertos=0,memTent=0,memBloqueado=false,mem7feito=false;
+(function buildMem(){
+  const cartas=[];
+  memPares.forEach((p,i)=>{
+    cartas.push({id:'ma'+i,txt:p.a,par:'mb'+i});
+    cartas.push({id:'mb'+i,txt:p.b,par:'ma'+i});
+  });
+  cartas.sort(()=>Math.random()-.5);
+  const grid=document.getElementById('mem-grid');
+  cartas.forEach(c=>{
+    const div=document.createElement('div');
+    div.className='mem-card'; div.id=c.id; div.dataset.par=c.par;
+    div.innerHTML=`<div class="mem-inner"><div class="mem-frente">🌐</div><div class="mem-verso">${c.txt}</div></div>`;
+    div.addEventListener('click',()=>memClick(div));
+    grid.appendChild(div);
+  });
+})();
+function memClick(card){
+  if(memBloqueado||card.classList.contains('virada')||card.classList.contains('acertado')||mem7feito)return;
+  card.classList.add('virada'); memViradas.push(card);
+  if(memViradas.length===2){
+    memBloqueado=true; memTent++;
+    const [a,b]=memViradas;
+    const ok=a.dataset.par===b.id||b.dataset.par===a.id;
+    setTimeout(()=>{
+      if(ok){
+        a.classList.add('acertado'); b.classList.add('acertado');
+        memAcertos++;
+        upMemStatus();
+        if(memAcertos===5){
+          const p=Math.min(1,0.2*5);
+          pts+=p; habs[6].ok=true;
+          const fb=document.getElementById('fb7');
+          fb.className='fb ok'; fb.innerHTML='✅ <span>Parabéns! Você encontrou todos os 5 pares em '+memTent+' tentativas!</span>';
+          fb.style.display='flex'; mem7feito=true; concl++; upProg(); fim();
+        }
+      } else {
+        a.classList.add('errou'); b.classList.add('errou');
+        setTimeout(()=>{
+          a.classList.remove('virada','errou'); b.classList.remove('virada','errou');
+        },600);
+      }
+      memViradas=[]; memBloqueado=false; upMemStatus();
+    },700);
+  }
+}
+function upMemStatus(){
+  document.getElementById('mem-status').textContent=`Pares encontrados: ${memAcertos} / 5  |  Tentativas: ${memTent}`;
+}
+
+/* ── RELATÓRIO ── */
+function mostrarRel(){
+  const nota=Math.min(10,Math.round(pts*10)/10);
+  const totalQ=22, ac=Math.round((pts/10)*totalQ), er=totalQ-ac;
+  const pct=Math.round((pts/10)*100);
+  document.getElementById('r-nota').textContent=nota.toFixed(1).replace('.',',');
+  document.getElementById('r-acertos').textContent=ac;
+  document.getElementById('r-erros').textContent=er;
+  document.getElementById('r-pct').textContent=pct+'%';
+  let emoji,msg,cor;
+  if(nota>=9){emoji='🏆';msg='Excelente domínio do conteúdo!';cor='var(--verde)'}
+  else if(nota>=7){emoji='⭐';msg='Bom domínio do conteúdo!';cor='var(--azul)'}
+  else if(nota>=5){emoji='📖';msg='Domínio parcial. Recomenda-se revisão!';cor='var(--amar)'}
+  else{emoji='💪';msg='Necessita reforço e retomada do conteúdo!';cor='var(--verm)'}
+  document.getElementById('r-emoji').textContent=emoji;
+  document.getElementById('r-msg').textContent=msg;
+  document.getElementById('r-nota').style.color=cor;
+  const dom=document.getElementById('r-dom'), ret=document.getElementById('r-ret');
+  habs.forEach(h=>{
+    const d=document.createElement('div'); d.className='hab-item';
+    d.innerHTML=`<div class="hab-dot" style="background:${h.ok?'var(--verde)':'var(--verm)'}"></div><span>${h.nome}</span>`;
+    (h.ok?dom:ret).appendChild(d);
+  });
+  if(!dom.children.length)dom.innerHTML='<div class="hab-item" style="color:var(--cinza);font-size:13px">Nenhuma completamente dominada</div>';
+  if(!ret.children.length)ret.innerHTML='<div class="hab-item" style="color:var(--cinza);font-size:13px">Parabéns — nenhuma a retomar!</div>';
+  const r=document.getElementById('relatorio');
+  r.classList.add('show'); r.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+upProg();
+</script>
+</body>
+</html>
